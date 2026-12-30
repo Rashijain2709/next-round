@@ -38,7 +38,7 @@ export default function JobCard({ job, onMove }: { job: Job; onMove: (stage: Sta
       className={`cursor-grab touch-manipulation rounded-lg border border-line bg-white p-3.5 select-none hover:border-soft ${isDragging ? 'opacity-35' : ''}`}
     >
       <CardBody job={job} />
-      <StageSelect stage={job.stage} label={`Stage for ${job.role} at ${job.company}`} onChange={onMove} className="mt-3 min-h-9 py-1 text-sm" />
+      <div className="mt-3"><StageSelect stage={job.stage} label={`Stage for ${job.role} at ${job.company}`} onChange={onMove} /></div>
     </li>
   )
 }

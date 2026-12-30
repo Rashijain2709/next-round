@@ -2,7 +2,8 @@
 
 import { useId, useRef, useState } from 'react'
 import { isDate, today } from '@/lib/dates'
-import { checkDetails, EMPTY_DETAILS, STAGE_NAMES, STAGES, type Errors, type JobDetails, type Stage } from '@/lib/jobs'
+import { checkDetails, EMPTY_DETAILS, type Errors, type JobDetails, type Stage } from '@/lib/jobs'
+import StageSelect from './StageSelect'
 
 type Props = {
   start?: JobDetails // leave out for a new job
@@ -74,12 +75,10 @@ export default function JobForm({ start, onSave, onCancel }: Props) {
       {field({ name: 'salary', label: 'Salary', placeholder: '10 to 12 LPA' })}
       {isNew && (
         <>
-          <label className="block font-semibold">
+          <div className="font-semibold">
             Stage
-            <select className="field font-normal" name="stage" value={stage} onChange={(event) => setStage(event.target.value as Stage)}>
-              {STAGES.map((name) => <option key={name} value={name}>{STAGE_NAMES[name]}</option>)}
-            </select>
-          </label>
+            <StageSelect stage={stage} label="Stage" onChange={setStage} className="min-h-11 border border-soft/50 bg-white text-base" />
+          </div>
           <label className="block font-semibold">
             Date it reached this stage
             <input

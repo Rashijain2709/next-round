@@ -23,6 +23,8 @@
   body { @apply bg-paper text-ink antialiased; }
   button, select, summary { @apply cursor-pointer; }
   :focus-visible { @apply outline-3 outline-offset-2 outline-applied; }
+  /* Text boxes show this on every click, so it is thin and quiet. */
+  input:focus-visible, textarea:focus-visible { @apply outline-1 -outline-offset-1 outline-soft; }
   dialog::backdrop { background: rgb(8 40 30 / 55%); }
 }
 

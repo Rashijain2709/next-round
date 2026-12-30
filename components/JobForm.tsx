@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from 'react'
 import { isDate, today } from '@/lib/dates'
 import { checkDetails, EMPTY_DETAILS, type Errors, type JobDetails, type Stage } from '@/lib/jobs'
+import DatePicker from './DatePicker'
 import StageSelect from './StageSelect'
 
 type Props = {
@@ -56,7 +57,7 @@ export default function JobForm({ start, onSave, onCancel }: Props) {
         type={type}
         autoFocus={isNew && name === 'company'}
         placeholder={placeholder}
-        maxLength={type === 'date' ? undefined : maxLength}
+        maxLength={maxLength}
         value={details[name]}
         onChange={(event) => change(name, event.target.value)}
         aria-required={required}
@@ -79,24 +80,33 @@ export default function JobForm({ start, onSave, onCancel }: Props) {
             Stage
             <StageSelect stage={stage} label="Stage" onChange={setStage} className="min-h-11 border border-soft/50 bg-white text-base" />
           </div>
-          <label className="block font-semibold">
+          <div className="font-semibold">
             Date it reached this stage
-            <input
-              className="field font-normal"
+            <DatePicker
               name="date"
-              type="date"
-              max={today()}
+              label="Date it reached this stage"
               value={date}
-              onChange={(event) => { setDate(event.target.value); setErrors((old) => ({ ...old, date: undefined })) }}
-              aria-invalid={Boolean(errors.date)}
-              aria-describedby={errors.date ? `${id}-date` : undefined}
+              max={today()}
+              onChange={(value) => { setDate(value); setErrors((old) => ({ ...old, date: undefined })) }}
+              error={errors.date && `${id}-date`}
             />
             {errorText('date')}
-          </label>
+          </div>
         </>
       )}
       {field({ name: 'link', label: 'Link to the job post', type: 'url', placeholder: 'https://', maxLength: 2000 })}
-      {field({ name: 'followUp', label: 'Remind me to follow up on', type: 'date' })}
+      <div className="font-semibold">
+        Remind me to follow up on
+        <DatePicker
+          name="followUp"
+          label="Remind me to follow up on"
+          value={details.followUp}
+          onChange={(value) => change('followUp', value)}
+          clearable
+          error={errors.followUp && `${id}-followUp`}
+        />
+        {errorText('followUp')}
+      </div>
       <label className="block font-semibold sm:col-span-2">
         Notes
         <textarea className="field font-normal" name="notes" rows={4} maxLength={4000} value={details.notes} onChange={(event) => change('notes', event.target.value)} />

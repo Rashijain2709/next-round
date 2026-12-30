@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import { STAGE_NAMES, STAGES, type Stage } from '@/lib/jobs'
+import { usePopover } from './usePopover'
 
 type Props = { stage: Stage; label: string; onChange: (stage: Stage) => void; className?: string }
 
@@ -18,7 +19,6 @@ function Arrow({ up = false, className = '' }: { up?: boolean; className?: strin
 /** A dropdown you can type in. It opens below the box, or above when there is no room. */
 export default function StageSelect({ stage, label, onChange, className = 'bg-paper' }: Props) {
   const id = useId()
-  const wrapper = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
@@ -37,41 +37,7 @@ export default function StageSelect({ stage, label, onChange, className = 'bg-pa
     if (next !== stage) onChange(next)
   }
 
-  useLayoutEffect(() => {
-    if (!open) return
-    const place = () => {
-      if (!input.current || !list.current) return
-      const box = input.current.getBoundingClientRect()
-      const screen = document.documentElement.clientHeight
-      const height = list.current.offsetHeight + 8
-      const above = box.bottom + height > screen && box.top > height
-      Object.assign(list.current.style, {
-        width: `${box.width}px`,
-        left: `${box.left}px`,
-        // Fixed to the side nearest the box, so it stays close when a search makes it shorter.
-        top: above ? 'auto' : `${box.bottom + 4}px`,
-        bottom: above ? `${screen - box.top + 4}px` : 'auto',
-      })
-    }
-    // A popover is drawn above everything, so the board cannot cut it off.
-    list.current?.showPopover?.()
-    place()
-    window.addEventListener('resize', place)
-    window.addEventListener('scroll', place, true)
-    return () => {
-      window.removeEventListener('resize', place)
-      window.removeEventListener('scroll', place, true)
-    }
-  }, [open])
-
-  useEffect(() => {
-    if (!open) return
-    const outside = (event: PointerEvent) => {
-      if (!wrapper.current?.contains(event.target as Node)) setOpen(false)
-    }
-    document.addEventListener('pointerdown', outside, true)
-    return () => document.removeEventListener('pointerdown', outside, true)
-  }, [open])
+  usePopover({ open, box: input, panel: list, onOutside: useCallback(() => setOpen(false), []) })
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const { key } = event
@@ -91,7 +57,7 @@ export default function StageSelect({ stage, label, onChange, className = 'bg-pa
 
   return (
     // The card listens for a press to start dragging, so presses here must not reach it.
-    <div ref={wrapper} onMouseDown={stop} onTouchStart={stop} className="relative mt-1 text-sm font-normal">
+    <div onMouseDown={stop} onTouchStart={stop} className="relative mt-1 text-sm font-normal">
       <input
         ref={input}
         role="combobox"

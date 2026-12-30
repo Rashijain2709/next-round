@@ -22,9 +22,9 @@
 @layer base {
   body { @apply bg-paper text-ink antialiased; }
   button, select, summary { @apply cursor-pointer; }
-  :focus-visible { @apply outline-3 outline-offset-2 outline-applied; }
-  /* Text boxes show this on every click, so it is thin and quiet. */
-  input:focus-visible, textarea:focus-visible { @apply outline-1 -outline-offset-1 outline-soft; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-pine; }
+  header :focus-visible { @apply outline-white; }
+  html:has(dialog[open]) { overflow: hidden; }
   dialog::backdrop { background: rgb(8 40 30 / 55%); }
 }
 
@@ -34,6 +34,10 @@
   .btn-plain { @apply border border-line bg-white hover:border-soft disabled:cursor-default disabled:opacity-50; }
   .field { @apply mt-1 block min-h-11 w-full rounded-lg border border-soft/50 bg-white px-3 py-2 aria-invalid:border-alert; }
   .panel { @apply rounded-xl border border-line bg-white p-5 sm:p-6; }
+
+  /* Boxes show this on every click, so it is thin and quiet. It comes last to win. */
+  input:focus-visible, textarea:focus-visible, .field:focus-visible { @apply outline-1 -outline-offset-1 outline-soft; }
+  [aria-invalid='true']:focus-visible { @apply outline-alert; }
 }
 
 @media (prefers-reduced-motion: reduce) {

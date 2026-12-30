@@ -33,3 +33,20 @@ export function showDate(date: string, withYear = false): string {
     timeZone: 'UTC',
   }).format(toUtc(date))
 }
+
+export const monthStart = (date: string) => `${date.slice(0, 7)}-01`
+
+/** Moves a first-of-the-month date by whole months. */
+export function addMonths(start: string, months: number): string {
+  const date = new Date(toUtc(start))
+  date.setUTCMonth(date.getUTCMonth() + months)
+  return date.toISOString().slice(0, 10)
+}
+
+/** Every day on a calendar page: full weeks, Sunday to Saturday, that cover the month. */
+export function calendarDays(start: string): string[] {
+  const before = new Date(toUtc(start)).getUTCDay()
+  const inMonth = daysBetween(start, addMonths(start, 1))
+  const cells = Math.ceil((before + inMonth) / 7) * 7
+  return Array.from({ length: cells }, (_, index) => addDays(start, index - before))
+}
